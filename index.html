@@ -135,7 +135,9 @@ h1{font-size:28px;line-height:1.15;margin:0 0 8px;font-weight:900;letter-spacing
 {
 /* 제품 사진: img에 사진 파일 이름을 넣으면 그 사진이 뜨고, 비워두면 기본 아이콘이 떠요 */
 const episodes=[
-{id:'patch2',title:'모델은 여드름 패치도 패션템 2편',sub:'제품 링크 곧 올라와요',cover:'ep-patch.jpg',items:[],soon:true},
+{id:'patch2',title:'모델은 여드름 패치도 패션템 2편',sub:'붙이고 나가도 귀여운 패치',cover:'ep-patch.jpg',items:[
+{nm:'헬로키티 여드름 패치',tip:'빨간 하트 케이스에 키티 얼굴 패치. 숨기지 말고 패션템처럼 붙이기',url:'https://m.smartstore.naver.com/bloomingsue/products/13826481503',img:'p-patch.jpg',icon:'jar',shop:'스마트스토어'}
+]},
 {id:'base1',title:'극건성 모델의 베이스 꿀템 1편',sub:'샵에서 알아온 물광 피부 조합',cover:'ep-base1.jpg',items:[
 {nm:'에스트라 아토베리어365 크림 미스트',tip:'메이크업 위에 계속 뿌려도 OK. 건조할 때마다 들고 다니면서 칙칙',url:'https://link.coupang.com/a/i1P0sfH976',img:'p-mist.jpg',icon:'mist'},
 {nm:'엘리자베스아덴 에잇 아워 크림 오리지널',tip:'입술·큐티클까지 쓰는 멀티밤. 밀착력을 높여줘서 꿀 먹은 피부',url:'https://link.coupang.com/a/i1P7ghGYnI',img:'p-arden.jpg',icon:'tube'},
@@ -166,7 +168,7 @@ ${e.soon?'':`<span class="chev">${chev}</span>`}
 <div class="list" id="l-${esc(e.id)}"><div><div class="items">
 ${e.items.map((it,i)=>`<a class="item" style="--i:${i}" href="${esc(it.url)}" rel="noopener sponsored">
 ${thumb(it,i)}
-<span class="tx"><span class="nm">${esc(it.nm)}</span><span class="tip">${esc(it.tip)}</span><span class="go">쿠팡에서 보기 ${arrow}</span></span>
+<span class="tx"><span class="nm">${esc(it.nm)}</span><span class="tip">${esc(it.tip)}</span><span class="go">${esc(it.shop||'쿠팡')}에서 보기 ${arrow}</span></span>
 </a>`).join('')}
 </div></div></div>
 </article>`).join('');
