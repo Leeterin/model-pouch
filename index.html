@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모델의 비밀 파우치</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+/* VOICE: 반짝이고 다정한 화장대 앞 수다, 레트로 픽셀 감성
+   IDEA: 픽셀 게임 속 인벤토리 — 파우치를 열면 아이템이 하나씩 떨어져 나옴
+   PICTURE: 픽셀 프사 + 주변에 반짝이는 픽셀 별, 제품 사진 칸, 화장대 상판 같은 바닥 띠
+   COLOUR and TYPE: 블러시 핑크→라일락 하늘, 립 로즈 포인트, 샴페인 골드 반짝이만, 먹색 외곽선, 립 핑크 · 민트 · 골드 반짝이 / Noto Sans KR
+   LAYOUT: 폰 한 칸 너비, 프로필 → 고지 → 파우치 카드(인벤토리) → 화장대 바닥 */
+:root{color-scheme:light dark;
+--bg1:light-dark(#FCEEF2,#1E1824);
+--bg2:light-dark(#F1EAF6,#261E2E);
+--bg3:light-dark(#F7EFF6,#1A1520);
+--card:light-dark(rgba(255,252,253,.92),rgba(44,35,52,.9));
+--slot:light-dark(#FFF8FA,#352B3E);
+--ink:light-dark(#2E2633,#F5EEF4);
+--soft:light-dark(#6A5E6E,#CBBFCC);
+--edge:light-dark(#3A2F40,#0F0B13);
+--rose:light-dark(#BE4766,#F0A3B6);
+--pink:light-dark(#F9DCE4,#5A3443);
+--mint:light-dark(#E8E1F4,#3C3150);
+--champ:light-dark(#F5EAD2,#4A3E2E);
+--gold:#E3C27A}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg1)}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.55 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip;
+background:
+ radial-gradient(60% 40% at 15% 12%,light-dark(rgba(255,255,255,.9),rgba(255,255,255,.06)),transparent 70%),
+ radial-gradient(50% 35% at 90% 30%,light-dark(rgba(249,210,222,.85),rgba(240,163,182,.12)),transparent 70%),
+ radial-gradient(70% 45% at 20% 80%,light-dark(rgba(232,225,244,.95),rgba(150,130,200,.12)),transparent 70%),
+ linear-gradient(170deg,var(--bg1) 0%,var(--bg2) 50%,var(--bg3) 100%);
+background-attachment:fixed}
+.sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' shape-rendering='crispEdges'%3E%3Cg fill='%23ffffff'%3E%3Crect x='20' y='26' width='4' height='12'/%3E%3Crect x='16' y='30' width='12' height='4'/%3E%3Crect x='150' y='120' width='3' height='9'/%3E%3Crect x='147' y='123' width='9' height='3'/%3E%3Crect x='80' y='180' width='3' height='3'/%3E%3Crect x='190' y='30' width='3' height='3'/%3E%3C/g%3E%3Cg fill='%23E3C27A'%3E%3Crect x='110' y='50' width='3' height='3'/%3E%3Crect x='46' y='130' width='3' height='9'/%3E%3Crect x='43' y='133' width='9' height='3'/%3E%3C/g%3E%3Cg fill='%23E8A9BA'%3E%3Crect x='186' y='190' width='3' height='3'/%3E%3C/g%3E%3C/svg%3E")}
+.cloud{position:absolute;width:120px;height:48px;opacity:.92;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffffff' d='M9 0h6v2h3v2h4v2h3v2h3v4H0V8h2V6h3V3h4z'/%3E%3Cpath fill='%23F3DDE6' d='M0 11h30v1H0z'/%3E%3C/svg%3E") center/contain no-repeat;animation:drift 38s linear infinite}
+.c1{top:9%;left:-130px}
+.c2{top:38%;left:-130px;width:84px;height:34px;animation-duration:52s;animation-delay:-20s}
+.c3{top:72%;left:-130px;width:150px;height:60px;animation-duration:64s;animation-delay:-41s}
+@media (prefers-color-scheme:dark){.cloud{opacity:.16}}
+:root[data-theme=dark] .cloud{opacity:.16}:root[data-theme=light] .cloud{opacity:.92}
+@keyframes drift{to{transform:translateX(calc(100vw + 300px))}}
+main{z-index:1}
+main{position:relative;z-index:1;max-width:460px;margin:0 auto;padding:40px 18px 0}
+.spark{position:absolute;pointer-events:none;width:14px;height:14px;animation:tw 2.4s ease-in-out infinite}
+.spark::before,.spark::after{content:"";position:absolute;background:currentColor}
+.spark::before{left:5px;top:0;width:4px;height:14px}.spark::after{left:0;top:5px;width:14px;height:4px}
+.s1{top:58px;left:calc(50% - 112px);color:var(--gold)}
+.s2{top:30px;left:calc(50% + 84px);color:#fff;animation-delay:.8s;transform:scale(1.3)}
+.s3{top:150px;left:calc(50% + 100px);color:#fff;animation-delay:1.5s;transform:scale(.8)}
+.s4{top:170px;left:calc(50% - 128px);color:#E8A9BA;animation-delay:.4s;transform:scale(.7)}
+@keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
+.head{text-align:center;position:relative}
+.frame{width:132px;height:132px;margin:0 auto 18px;border-radius:50%;padding:5px;background:conic-gradient(from 200deg,#E8A9BA,#E3C27A,#D9CDEB,#E8A9BA);box-shadow:0 10px 30px rgba(42,37,48,.18)}
+.avatar{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid #fff;background:#DDDCE2}
+h1{font-size:28px;line-height:1.15;margin:0 0 8px;font-weight:900;letter-spacing:-.02em;text-wrap:balance}
+.bio{margin:0 auto;max-width:320px;color:var(--soft);font-size:15px;text-wrap:balance}
+.chips{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:18px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:900;letter-spacing:-.01em;padding:9px 16px;border-radius:999px;border:2px solid var(--edge);box-shadow:3px 3px 0 var(--edge);animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
+.chip svg{flex:none}
+.chip:nth-child(1){background:var(--rose);color:#fff;transform:rotate(-3deg);animation-delay:.1s}
+.chip:nth-child(2){background:var(--mint);transform:rotate(2deg);animation-delay:.2s}
+.chip:nth-child(3){background:var(--champ);transform:rotate(-1.5deg);animation-delay:.3s}
+@keyframes pop{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
+.note{margin:24px 0 18px;font-size:13px;line-height:1.5;color:var(--soft);text-align:center;padding:0 8px}
+.ep{position:relative;background:var(--card);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:2px solid var(--edge);border-radius:18px;margin-bottom:16px;box-shadow:4px 4px 0 var(--edge);transition:transform .2s,box-shadow .2s}
+.ep:not(.soon):hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--edge)}
+.ep>button{all:unset;box-sizing:border-box;width:100%;min-height:76px;padding:16px;display:flex;align-items:center;gap:14px;cursor:pointer;border-radius:16px}
+.ep>button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.pouch{flex:none;width:52px;height:52px;border-radius:14px;background:var(--pink);border:2px solid var(--edge);display:grid;place-items:center}
+.cover{position:relative;flex:none;width:84px;height:112px;border-radius:12px;border:2px solid var(--edge);overflow:hidden;box-shadow:2px 2px 0 var(--edge);background:#eee}
+.cover img{display:block;width:100%;height:100%;object-fit:cover}
+.play{position:absolute;right:6px;bottom:6px;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center}
+.ep .t{flex:1}
+.ep .t b{display:block;font-size:17px;line-height:1.3}
+.ep .t span{font-size:13px;color:var(--soft)}
+.chev{flex:none;width:32px;height:32px;border-radius:10px;border:2px solid var(--edge);background:var(--slot);display:grid;place-items:center;transition:transform .35s ease}
+.ep.open .chev{transform:rotate(180deg);background:var(--pink);color:var(--ink)}
+.list{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s cubic-bezier(.3,.8,.3,1)}
+.ep.open .list{grid-template-rows:1fr}
+.list>div{overflow:hidden}
+.items{padding:2px 14px 16px;display:flex;flex-direction:column;gap:10px}
+.item{position:relative;display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;background:var(--slot);border:2px solid var(--edge);border-radius:14px;padding:12px;min-height:44px;opacity:0;transform:translateY(-18px) rotate(-1.5deg)}
+.item:nth-child(even){transform:translateY(-18px) rotate(1.5deg)}
+.ep.open .item{animation:drop .55s cubic-bezier(.2,1.3,.4,1) forwards;animation-delay:calc(var(--i) * 110ms + 150ms)}
+.item:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.item:hover .go{text-decoration:underline}
+.thumb{position:relative;flex:none;width:92px;height:92px;border-radius:12px;border:2px solid var(--edge);background:#fff;overflow:visible}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover;border-radius:10px;background:#fff}
+.thumb .ph{width:100%;height:100%;border-radius:10px;display:grid;place-items:center;background:var(--pink)}
+.item:nth-child(even) .thumb .ph{background:var(--mint)}
+.num{position:absolute;top:-9px;left:-9px;width:28px;height:28px;border-radius:8px;background:var(--rose);color:#fff;font-weight:900;font-size:14px;display:grid;place-items:center;border:2px solid var(--edge)}
+.item .tx{flex:1}
+.item .nm{display:block;font-weight:700;font-size:15px;line-height:1.35}
+.item .tip{display:block;font-size:13px;color:var(--soft);margin-top:4px;line-height:1.5}
+.item .go{display:inline-flex;align-items:center;gap:4px;margin-top:8px;font-size:13px;font-weight:700;color:var(--rose)}
+.soon{opacity:.72}
+.soon>button{cursor:default}
+.soon .pouch{background:var(--mint)}
+.desk{margin:34px -18px 0;height:64px;background:linear-gradient(180deg,light-dark(#EBD3DE,#3A2D44) 0 14px,light-dark(#F8EEF4,#231B2A) 14px);border-top:2px solid var(--edge)}
+.desk p{margin:0;padding-top:26px;text-align:center;font-size:12px;color:var(--soft)}
+@keyframes drop{to{opacity:1;transform:none}}
+@media (max-width:360px){.thumb{width:68px;height:68px}}
+@media (prefers-reduced-motion:reduce){.chip{animation:none}.cloud{animation:none;left:8%}.spark{animation:none;opacity:.7}.list,.chev,.ep{transition:none}.ep.open .item{animation:none;opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span></div>
+<main>
+<span class="spark s1" aria-hidden="true"></span>
+<span class="spark s2" aria-hidden="true"></span>
+<span class="spark s3" aria-hidden="true"></span>
+<span class="spark s4" aria-hidden="true"></span>
+
+<header class="head">
+<div class="frame"><img class="avatar" src="profile.jpg" alt="립스틱을 든 모델 픽셀 일러스트 프로필" width="122" height="122"></div>
+<h1>모델의 비밀 파우치</h1>
+<p class="bio">모델이 알려주는 비밀 꿀템들 · 메이크업 실장님 전수 꿀팁</p>
+<div class="chips"><span class="chip"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M5 0h2v4h-2zM5 8h2v4h-2zM0 5h4v2h-4zM8 5h4v2h-4zM4 4h4v4h-4z"/></svg>촬영장 꿀템</span><span class="chip"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M5 0h2v4h-2zM5 8h2v4h-2zM0 5h4v2h-4zM8 5h4v2h-4zM4 4h4v4h-4z"/></svg>실장님 꿀팁</span><span class="chip"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M5 0h2v4h-2zM5 8h2v4h-2zM0 5h4v2h-4zM8 5h4v2h-4zM4 4h4v4h-4z"/></svg>파우치 데일리템</span></div>
+</header>
+
+<p class="note">이 페이지의 쿠팡 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+
+<section id="episodes"></section>
+
+<div class="desk"><p>영상에 나온 순서대로 담아뒀어요</p></div>
+</main>
+
+<script>
+{
+/* 제품 사진: img에 사진 파일 이름을 넣으면 그 사진이 뜨고, 비워두면 기본 아이콘이 떠요 */
+const episodes=[
+{id:'base1',title:'극건성 모델의 베이스 꿀템 1편',sub:'샵에서 알아온 물광 피부 조합',cover:'ep-base1.jpg',items:[
+{nm:'에스트라 아토베리어365 크림 미스트',tip:'메이크업 위에 계속 뿌려도 OK. 건조할 때마다 들고 다니면서 칙칙',url:'https://link.coupang.com/a/i1P0sfH976',img:'p-mist.jpg',icon:'mist'},
+{nm:'엘리자베스아덴 에잇 아워 크림 오리지널',tip:'입술·큐티클까지 쓰는 멀티밤. 밀착력을 높여줘서 꿀 먹은 피부',url:'https://link.coupang.com/a/i1P7ghGYnI',img:'p-arden.jpg',icon:'tube'},
+{nm:'에스트라 아토베리어365 크림 플러스',tip:'단독은 꾸덕해요. 미스트 뿌린 후나 멀티밤이랑 섞어 바르면 유지력 최고',url:'https://link.coupang.com/a/i1PY0yu8FU',img:'p-cream.jpg',icon:'jar'},
+{nm:'시세이도 리바이탈 에센스 스킨 글로우 파운데이션',tip:'메이크업 선생님들이 하나같이 제일 촉촉하다고 추천한 파데',url:'https://link.coupang.com/a/i1P2enRRsa',img:'p-shiseido.jpg',icon:'bottle'}
+]},
+{id:'soon',title:'다음 편 준비 중',sub:'곧 올라와요',items:[],soon:true}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const st='fill="#fff" stroke="#2A2530" stroke-width="2" stroke-linejoin="round"';
+const icons={
+mist:`<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="13" y="14" width="14" height="22" rx="3" ${st}/><rect x="16" y="6" width="8" height="8" rx="1" ${st}/><path d="M28 8h4M29 4l3-2M29 12l3 2" stroke="#2A2530" stroke-width="2" stroke-linecap="round"/></svg>`,
+tube:`<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M10 6h20l-3 24H13z" ${st}/><rect x="15" y="30" width="10" height="6" rx="1" ${st}/></svg>`,
+jar:`<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="17" width="26" height="17" rx="4" ${st}/><rect x="9" y="10" width="22" height="8" rx="2" ${st}/></svg>`,
+bottle:`<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="10" y="14" width="20" height="22" rx="4" ${st}/><rect x="15" y="6" width="10" height="8" rx="1" ${st}/></svg>`};
+const pouch='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2A2530" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16l-1.4 9.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8z"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/><path d="M12 13v3"/></svg>';
+const play='<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="#2A2530"/></svg>';
+const chev='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+const arrow='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const thumb=(it,i)=>`<span class="thumb"><span class="num">${i+1}</span>${it.img?`<img src="${esc(it.img)}" alt="${esc(it.nm)}" loading="lazy">`:`<span class="ph">${icons[it.icon]||icons.bottle}</span>`}</span>`;
+const box=document.getElementById('episodes');
+box.innerHTML=episodes.map(e=>`
+<article class="ep${e.soon?' soon':''}" id="${esc(e.id)}">
+<button type="button" aria-expanded="false" ${e.soon?'disabled':''} aria-controls="l-${esc(e.id)}">
+${e.cover?`<span class="cover"><img src="${esc(e.cover)}" alt="${esc(e.title)} 영상 썸네일"><span class="play">${play}</span></span>`:`<span class="pouch">${pouch}</span>`}
+<span class="t"><b>${esc(e.title)}</b><span>${esc(e.sub)}${e.items.length?' · '+e.items.length+'개 제품':''}</span></span>
+${e.soon?'':`<span class="chev">${chev}</span>`}
+</button>
+<div class="list" id="l-${esc(e.id)}"><div><div class="items">
+${e.items.map((it,i)=>`<a class="item" style="--i:${i}" href="${esc(it.url)}" rel="noopener sponsored">
+${thumb(it,i)}
+<span class="tx"><span class="nm">${esc(it.nm)}</span><span class="tip">${esc(it.tip)}</span><span class="go">쿠팡에서 보기 ${arrow}</span></span>
+</a>`).join('')}
+</div></div></div>
+</article>`).join('');
+const toggle=(ep,open)=>{ep.classList.toggle('open',open);ep.querySelector('button').setAttribute('aria-expanded',open)};
+box.addEventListener('click',ev=>{
+const b=ev.target.closest('.ep>button');if(!b||b.disabled)return;
+const ep=b.parentElement;
+if(ep.classList.contains('open')){toggle(ep,false);return}
+ep.querySelectorAll('.item').forEach(it=>{it.style.animation='none';void it.offsetHeight;it.style.animation=''});
+toggle(ep,true);
+});
+const fromHash=()=>{const h=location.hash.slice(1);const ep=h&&document.getElementById(h);if(ep&&ep.classList.contains('ep')&&!ep.classList.contains('soon'))toggle(ep,true)};
+fromHash();window.addEventListener('hashchange',fromHash);
+}
+</script>
+</body>
+</html>
