@@ -100,6 +100,12 @@ h1{font-size:28px;line-height:1.15;margin:0 0 8px;font-weight:900;letter-spacing
 .item .tip{display:block;font-size:13px;color:var(--soft);margin-top:4px;line-height:1.5}
 .item .go{display:inline-flex;align-items:center;gap:4px;margin-top:8px;font-size:13px;font-weight:700;color:var(--rose)}
 .disc{margin:4px 2px 0;font-size:12px;line-height:1.5;color:var(--soft)}
+.teaser .cover img{filter:blur(7px) saturate(1.1);transform:scale(1.15)}
+.teaser .cover::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font-size:40px;font-weight:900;color:#fff;text-shadow:0 2px 0 var(--edge)}
+.teaser>button{cursor:default}
+.teaser .t b{background:linear-gradient(90deg,var(--ink),var(--rose));-webkit-background-clip:text;background-clip:text;color:transparent}
+.badge{flex:none;font-size:11px;font-weight:900;letter-spacing:.04em;padding:6px 9px;border-radius:999px;border:2px solid var(--edge);background:var(--champ);animation:blink 2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.55}}
 .soon{opacity:.72}
 .soon>button{cursor:default}
 .soon .pouch{background:var(--mint)}
@@ -135,7 +141,7 @@ h1{font-size:28px;line-height:1.15;margin:0 0 8px;font-weight:900;letter-spacing
 {
 /* 제품 사진: img에 사진 파일 이름을 넣으면 그 사진이 뜨고, 비워두면 기본 아이콘이 떠요 */
 const episodes=[
-{id:'lipbalm',title:'맨입술에 바르면 필러 맞은 줄?!',sub:'촬영장에서 반한 립밤',cover:'ep-lipbalm.jpg',items:[
+{id:'lipbalm',teaser:true,title:'촬영장에서 몰래 쓰는 비밀 립템',sub:'영상 공개되면 열려요',cover:'ep-lipbalm.jpg',items:[
 {nm:'힐그리즈 인텐시브 립 트리트먼트',tip:'사르르 녹는데 끈적임 없이 잔주름을 채워줘요. 립 바르고 위에 올리면 탕후루 립',url:'https://healgrids.co.kr/product/detail.html?product_no=45&cate_no=1&display_group=2',img:'p-healgrids.jpg',icon:'tube',shop:'공식몰'}
 ]},
 {id:'patch2',title:'모델은 여드름 패치도 패션템!',sub:'붙이고 나가도 귀여운 패치',cover:'ep-patch.jpg',items:[
@@ -157,19 +163,20 @@ jar:`<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x=
 bottle:`<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="10" y="14" width="20" height="22" rx="4" ${st}/><rect x="15" y="6" width="10" height="8" rx="1" ${st}/></svg>`};
 const pouch='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2A2530" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16l-1.4 9.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8z"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/><path d="M12 13v3"/></svg>';
 const play='<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="#2A2530"/></svg>';
+const lock='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#2A2530" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const chev='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 const arrow='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const thumb=(it,i)=>`<span class="thumb"><span class="num">${i+1}</span>${it.img?`<img src="${esc(it.img)}" alt="${esc(it.nm)}" loading="lazy">`:`<span class="ph">${icons[it.icon]||icons.bottle}</span>`}</span>`;
 const box=document.getElementById('episodes');
 box.innerHTML=episodes.map(e=>`
-<article class="ep${e.soon?' soon':''}" id="${esc(e.id)}">
-<button type="button" aria-expanded="false" ${e.soon?'disabled':''} aria-controls="l-${esc(e.id)}">
-${e.cover?`<span class="cover"><img src="${esc(e.cover)}" alt="${esc(e.title)} 영상 썸네일"><span class="play">${play}</span></span>`:`<span class="pouch">${pouch}</span>`}
-<span class="t"><b>${esc(e.title)}</b><span>${esc(e.sub)}${e.items.length?' · '+e.items.length+'개 제품':''}</span></span>
-${e.soon?'':`<span class="chev">${chev}</span>`}
+<article class="ep${e.soon?' soon':''}${e.teaser?' teaser':''}" id="${esc(e.id)}">
+<button type="button" aria-expanded="false" ${(e.soon||e.teaser)?'disabled':''} aria-controls="l-${esc(e.id)}">
+${e.cover?`<span class="cover"><img src="${esc(e.cover)}" alt="${esc(e.title)} 영상 썸네일"><span class="play">${e.teaser?lock:play}</span></span>`:`<span class="pouch">${pouch}</span>`}
+<span class="t"><b>${esc(e.title)}</b><span>${esc(e.sub)}${(e.items.length&&!e.teaser)?' · '+e.items.length+'개 제품':''}</span></span>
+${(e.soon||e.teaser)?(e.teaser?'<span class="badge">COMING SOON</span>':''):`<span class="chev">${chev}</span>`}
 </button>
 <div class="list" id="l-${esc(e.id)}"><div><div class="items">
-${e.items.map((it,i)=>`<a class="item" style="--i:${i}" href="${esc(it.url)}" rel="noopener sponsored">
+${(e.teaser?[]:e.items).map((it,i)=>`<a class="item" style="--i:${i}" href="${esc(it.url)}" rel="noopener sponsored">
 ${thumb(it,i)}
 <span class="tx"><span class="nm">${esc(it.nm)}</span><span class="tip">${esc(it.tip)}</span><span class="go">${esc(it.shop||'쿠팡')}에서 보기 ${arrow}</span></span>
 </a>`).join('')}
