@@ -141,6 +141,12 @@ h1{font-size:28px;line-height:1.15;margin:0 0 8px;font-weight:900;letter-spacing
 {
 /* 제품 사진: img에 사진 파일 이름을 넣으면 그 사진이 뜨고, 비워두면 기본 아이콘이 떠요 */
 const episodes=[
+{id:'oysale',title:'올영세일 꼭 사라는 4가지!',sub:'피부미용사 친구 PICK · 12월 5일까지',cover:'ep-oysale.jpg',items:[
+{nm:'일소 슈퍼 멜팅 세범 소프트너',tip:'3년 연속 수상한 피지 클리너. 스팀타월·솜·스파출라까지 든 세일 한정 구성',url:'https://oy.run/D6IPuKVyBrQgWO',img:'p-ilso.jpg',icon:'bottle',shop:'올리브영'},
+{nm:'이니스프리 레티놀 시카 모공 흔적 앰플',tip:'레티놀 처음 쓰는 사람용 저자극 앰플. 두 개 들어 있는 더블 기획',url:'https://oy.run/SrhxUVGQY5ZTNb',img:'p-innisfree.jpg',icon:'bottle',shop:'올리브영'},
+{nm:'삐아 라스트 오토 젤 아이라이너',tip:'올리브영 단독 기획. 세일 기간엔 젤 섀도우까지 증정',url:'https://oy.run/sDTPgrUwnTeM1O',img:'p-bbia.jpg',icon:'tube',shop:'올리브영'},
+{nm:'동화약품 큐온립 크림',tip:'입술 보습·주름·탄력을 한 번에 챙기는 립 크림',url:'',img:'p-cuonlip.jpg',icon:'tube',shop:'올리브영'}
+]},
 {id:'lipbalm',title:'맨입술에 바르면 필러 맞은 줄?!',sub:'촬영장에서 반한 립밤',cover:'ep-lipbalm.jpg',items:[
 {nm:'힐그리즈 인텐시브 립 트리트먼트',tip:'사르르 녹는데 끈적임 없이 잔주름을 채워줘요. 립 바르고 위에 올리면 탕후루 립',url:'https://healgrids.co.kr/product/detail.html?product_no=45&cate_no=1&display_group=2',img:'p-healgrids.jpg',icon:'tube',shop:'공식몰'}
 ]},
@@ -176,10 +182,11 @@ ${e.cover?`<span class="cover"><img src="${esc(e.cover)}" alt="${esc(e.title)} �
 ${(e.soon||e.teaser)?(e.teaser?'<span class="badge">COMING SOON</span>':''):`<span class="chev">${chev}</span>`}
 </button>
 <div class="list" id="l-${esc(e.id)}"><div><div class="items">
-${(e.teaser?[]:e.items).map((it,i)=>`<a class="item" style="--i:${i}" href="${esc(it.url)}" rel="noopener sponsored">
+${(!e.teaser&&e.items.some(it=>it.shop==='올리브영'))?'<p class="disc">이 편의 올리브영 링크는 올리브영 쇼핑 큐레이터 활동의 일환으로, 구매 시 일정 금액의 수수료를 제공받습니다.</p>':''}
+${(e.teaser?[]:e.items).map((it,i)=>`<${it.url?'a':'div'} class="item" style="--i:${i}" ${it.url?`href="${esc(it.url)}" rel="noopener sponsored"`:''}>
 ${thumb(it,i)}
-<span class="tx"><span class="nm">${esc(it.nm)}</span><span class="tip">${esc(it.tip)}</span><span class="go">${esc(it.shop||'쿠팡')}에서 보기 ${arrow}</span></span>
-</a>`).join('')}
+<span class="tx"><span class="nm">${esc(it.nm)}</span><span class="tip">${esc(it.tip)}</span><span class="go">${it.url?`${esc(it.shop||'쿠팡')}에서 보기 ${arrow}`:'링크 곧 추가돼요'}</span></span>
+</${it.url?'a':'div'}>`).join('')}
 ${e.items.some(it=>!it.shop)?'<p class="disc">이 편의 쿠팡 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>':''}
 </div></div></div>
 </article>`).join('');
